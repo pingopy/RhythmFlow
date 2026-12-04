@@ -1,18 +1,9 @@
-import pytest
 from fastapi.testclient import TestClient
 
-from app import main
-from app.main import MAX_POINTS_PER_NOTE, app
+from app.main import LEADERBOARD_LIMIT, MAX_POINTS_PER_NOTE, app
 
 client = TestClient(app)
 TRACK = "abcdef1234567890"
-
-
-@pytest.fixture(autouse=True)
-def clean_scores():
-    main._scores.clear()
-    yield
-    main._scores.clear()
 
 
 def make_payload(**overrides):
@@ -57,6 +48,11 @@ def test_reject_missing_fields():
     assert response.status_code == 422
 
 
+def test_rejected_score_is_not_saved():
+    client.post("/scores", json=make_payload(miss=0))
+    assert client.get(f"/leaderboard/{TRACK}").json() == []
+
+
 def test_leaderboard_sorted_desc():
     for score in (100, 900, 400):
         client.post("/scores", json=make_payload(score=score))
@@ -66,3 +62,11 @@ def test_leaderboard_sorted_desc():
 
 def test_leaderboard_empty_track():
     assert client.get("/leaderboard/unknowntrack").json() == []
+
+
+def test_leaderboard_is_limited_to_top_entries():
+    for score in range(LEADERBOARD_LIMIT + 2):
+        client.post("/scores", json=make_payload(score=score))
+    board = client.get(f"/leaderboard/{TRACK}").json()
+    assert len(board) == LEADERBOARD_LIMIT
+    assert board[0]["score"] == LEADERBOARD_LIMIT + 1

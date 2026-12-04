@@ -8,5 +8,6 @@ export default defineConfig({
     cwd: "../backend",
     url: "http://127.0.0.1:8000/health",
     reuseExistingServer: !process.env.CI,
+    env: { RHYTHMFLOW_DB: "e2e-test.db" },
   },
 });
