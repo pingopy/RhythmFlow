@@ -18,6 +18,14 @@
         font-family: system-ui, sans-serif;
       }
       canvas { border-radius: 8px; }
+      input {
+        padding: 8px 12px;
+        font-size: 16px;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        background: #0f172a;
+        color: #e2e8f0;
+      }
       button {
         padding: 10px 24px;
         font-size: 16px;
@@ -28,14 +36,19 @@
         cursor: pointer;
       }
       button:disabled { opacity: 0.5; cursor: default; }
+      ol { margin: 0; padding-left: 24px; }
     </style>
   </head>
   <body>
     <h1>RhythmFlow</h1>
     <canvas id="game"></canvas>
     <p>Teclas: <strong>D F J K</strong></p>
+    <input id="player" maxlength="24" placeholder="Seu nome" value="Player" />
     <button id="start">Jogar</button>
     <p id="result"></p>
+    <h2>Ranking</h2>
+    <p id="ranking-status"></p>
+    <ol id="leaderboard"></ol>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
